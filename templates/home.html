@@ -1,0 +1,155 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .pz-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    padding: 48px 24px;
+    background: #FFF0F3;
+  }
+
+  .pz-outer {
+    width: 100%;
+    max-width: 580px;
+  }
+
+  .pz-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .pz-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: #8B2346;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .pz-header p {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: #C2547A;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .pz-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .pz-card {
+    border-radius: 22px;
+    padding: 32px 24px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    transition: transform 0.18s;
+  }
+  .pz-card:hover {
+    transform: translateY(-4px);
+    text-decoration: none;
+  }
+
+  .pz-card-pedido {
+    background: #FFE4EC;
+    border: 1.5px solid #F4A0BC;
+  }
+  .pz-card-ventas {
+    background: #FFD6E4;
+    border: 1.5px solid #E8889F;
+  }
+
+  .pz-img-wrap {
+    width: 100%;
+    height: 160px;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(194, 84, 122, 0.10);
+  }
+
+  .pz-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .pz-card-title {
+    font-size: 17px;
+    font-weight: 500;
+    color: #8B2346;
+    margin-bottom: 8px;
+  }
+
+  .pz-card-desc {
+    font-size: 13px;
+    color: #C2547A;
+    line-height: 1.55;
+    margin-bottom: 22px;
+  }
+
+  .pz-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    padding: 8px 22px;
+    border-radius: 99px;
+  }
+  .pz-pill-naranja { background: #C2547A; color: #fff; }
+  .pz-pill-cafe    { background: #E8889F; color: #fff; }
+
+  @media (max-width: 480px) {
+    .pz-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="pz-wrap">
+  <div class="pz-outer">
+
+
+    <div class="pz-grid">
+
+      <!-- Tarjeta: Nuevo Pedido -->
+      <a href="{{ url_for('pedidos.pedido') }}" class="pz-card pz-card-pedido">
+
+        <div class="pz-img-wrap">
+          <img src="{{ url_for('static', filename='img/pizzaelegante.png') }}" alt="Nuevo Pedido">
+        </div>
+
+        <div class="pz-card-title">Nuevo Pedido</div>
+        <span class="pz-pill pz-pill-naranja">Ordenar</span>
+      </a>
+
+      <!-- Tarjeta: Consulta de Ventas -->
+      <a href="{{ url_for('ventas.index') }}" class="pz-card pz-card-ventas">
+
+        <div class="pz-img-wrap">
+          <img src="{{ url_for('static', filename='img/Consulta.png') }}" alt="Consulta de Ventas">
+        </div>
+
+        <div class="pz-card-title">Consulta de Ventas</div>
+        <span class="pz-pill pz-pill-cafe">Ver reporte</span>
+      </a>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

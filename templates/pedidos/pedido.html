@@ -1,0 +1,509 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<style>
+  :root {
+    --rosa:   #C2547A;
+    --cream:  #f7f7f7;
+    --border: #e0e0e0;
+    --muted:  #999;
+    --text:   #2a2a2a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .pg {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    padding: 24px 0 60px;
+    color: var(--text);
+  }
+
+  .main-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ── PANEL ── */
+  .panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    padding: 10px 16px;
+    background: var(--rosa);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-head.gold   { background: var(--rosa); }
+  .panel-head.yellow { background: var(--rosa); }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.3px;
+  }
+  .panel-head.gold  .panel-title,
+  .panel-head.yellow .panel-title { color: #fff; }
+
+  .panel-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.75);
+  }
+  .panel-head.gold  .panel-badge,
+  .panel-head.yellow .panel-badge { color: rgba(255,255,255,0.75); }
+
+  .panel-body { padding: 16px; }
+
+  /* ── DOS COLUMNAS ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .col-left  { padding: 16px; border-right: 1px solid var(--border); }
+  .col-right { display: flex; flex-direction: column; }
+
+  /* ── LABELS DE SECCIÓN ── */
+  .sec-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+
+  /* ── RADIO BUTTONS ── */
+  .radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .radio-group input[type="radio"] {
+    accent-color: var(--rosa);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+  .radio-price {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ── CHECKBOXES ── */
+  .check-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .check-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .check-group input[type="checkbox"] {
+    accent-color: var(--rosa);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  /* ── CANTIDAD + AGREGAR ── */
+  .add-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    margin-top: 4px;
+  }
+  .qty-field { display: flex; flex-direction: column; gap: 4px; }
+  .qty-field > .sec-label { margin-bottom: 0; }
+  .qty-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    background: #fafafa;
+  }
+  .qty-btn {
+    width: 30px; height: 32px;
+    background: none; border: none;
+    font-size: 16px; font-weight: 700; color: var(--rosa);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qty-btn:hover { background: #f0f0f0; }
+  .qty-input {
+    width: 36px; border: none; outline: none;
+    text-align: center; font-size: 14px; font-weight: 700;
+    color: var(--text); background: transparent;
+    -moz-appearance: textfield;
+  }
+  .qty-input::-webkit-inner-spin-button { display: none; }
+
+  .btn-add {
+    flex: 1;
+    padding: 7px 14px;
+    background: var(--rosa);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter 0.1s;
+  }
+  .btn-add:hover { filter: brightness(1.07); }
+
+  /* ── TABLA DETALLE ── */
+  .col-right-inner { flex: 1; }
+  .table-scroll { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    background: #fafafa;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 8px 12px;
+    color: var(--text);
+    border-bottom: 1px solid #f0f0f0;
+    font-weight: 600;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  .td-ings { color: var(--muted); font-size: 12px; }
+  .td-monto { font-weight: 800; color: var(--rosa); }
+  .btn-quitar {
+    background: none; border: none; cursor: pointer;
+    font-size: 12px; font-weight: 700; color: #c0392b;
+  }
+  .btn-quitar:hover { text-decoration: underline; }
+
+  .total-bar {
+    padding: 10px 16px;
+    background: var(--rosa);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .total-label { font-size: 11px; color: rgba(255,255,255,0.7); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+  .total-amt   { font-size: 18px; font-weight: 800; color: #fff; }
+
+  .empty-msg { text-align: center; color: var(--muted); font-size: 13px; padding: 20px; }
+
+  /* ── DATOS CLIENTE ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+  .f-field { display: flex; flex-direction: column; gap: 4px; }
+  .f-field label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+  }
+  .f-field input {
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--text);
+    background: #fafafa;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    transition: border-color 0.1s;
+  }
+  .f-field input:focus { border-color: var(--rosa); background: #fff; }
+
+  .btn-finish {
+    width: 100%;
+    padding: 9px;
+    background: var(--rosa);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 14px;
+    transition: filter 0.1s;
+    font-family: inherit;
+  }
+  .btn-finish:hover { filter: brightness(1.1); }
+
+  /* ── VENTAS ── */
+  .ventas-two {
+    display: grid;
+    grid-template-columns: 1fr 240px;
+    gap: 0;
+  }
+  .ventas-list { padding: 8px 16px 14px; border-right: 1px solid var(--border); }
+  .v-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px; font-weight: 700;
+  }
+  .v-row:last-child { border-bottom: none; }
+  .v-amt { font-weight: 800; color: var(--rosa); }
+
+  .ventas-summary {
+    padding: 16px;
+    display: flex; flex-direction: column; justify-content: center; gap: 12px;
+  }
+  .vs-box {
+    background: var(--rosa);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .vs-label  { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.6); }
+  .vs-amount { font-size: 26px; font-weight: 800; color: #fff; }
+
+  .link-ventas {
+    display: block; padding: 8px 12px;
+    background: var(--rosa); color: #fff;
+    text-align: center; font-size: 12px; font-weight: 800;
+    text-decoration: none; border-radius: 7px;
+    transition: filter 0.1s;
+  }
+  .link-ventas:hover { filter: brightness(1.08); }
+
+  .empty-ventas { text-align: center; padding: 20px; color: var(--muted); font-size: 13px; font-weight: 600; }
+
+  @media (max-width: 700px) {
+    .two-col    { grid-template-columns: 1fr; }
+    .col-left   { border-right: none; border-bottom: 1px solid var(--border); }
+    .form-grid  { grid-template-columns: 1fr 1fr; }
+    .ventas-two { grid-template-columns: 1fr; }
+    .ventas-list { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+  @media (max-width: 480px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="pg">
+  <div class="main-wrap">
+
+    <!-- PANEL 1: SELECCIONAR PIZZA + DETALLE -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Seleccionar Pizza</span>
+        <span class="panel-badge">{{ carrito|length }} pizza{{ 's' if carrito|length != 1 else '' }} en pedido</span>
+      </div>
+
+      <div class="two-col">
+
+        <!-- Izquierda: selector -->
+        <div class="col-left">
+          <form method="POST" action="{{ url_for('pedidos.pedido') }}" id="form-agregar">
+            <input type="hidden" name="accion"    value="agregar">
+            <input type="hidden" name="nombre"    value="{{ cliente_temp.nombre }}">
+            <input type="hidden" name="direccion" value="{{ cliente_temp.direccion }}">
+            <input type="hidden" name="telefono"  value="{{ cliente_temp.telefono }}">
+            <input type="hidden" name="fecha"     value="{{ cliente_temp.fecha }}">
+
+            <div class="sec-label">Tamaño</div>
+            <div class="radio-group">
+              <label><input type="radio" name="tamano" value="Chica"> Chica <span class="radio-price">$40</span></label>
+              <label><input type="radio" name="tamano" value="Mediana"> Mediana <span class="radio-price">$80</span></label>
+              <label><input type="radio" name="tamano" value="Grande"> Grande <span class="radio-price">$120</span></label>
+            </div>
+
+            <div class="sec-label">Ingredientes extra (+$10 c/u)</div>
+            <div class="check-group">
+              <label><input type="checkbox" name="ingredientes" value="Jamon"> Jamón</label>
+              <label><input type="checkbox" name="ingredientes" value="Pina"> Piña</label>
+              <label><input type="checkbox" name="ingredientes" value="Champinones"> Champiñones</label>
+            </div>
+
+            <div class="add-row">
+              <div class="qty-field">
+                <span class="sec-label">Cantidad</span>
+                <div class="qty-wrap">
+                  <button type="button" class="qty-btn" onclick="qtyChange(-1)">−</button>
+                  <input type="number" name="num_pizzas" id="qty" value="1" min="1" class="qty-input">
+                  <button type="button" class="qty-btn" onclick="qtyChange(1)">+</button>
+                </div>
+              </div>
+              <button type="submit" class="btn-add">+ Agregar pizza</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Derecha: detalle -->
+        <div class="col-right">
+          <div class="col-right-inner">
+            <div style="padding:12px 16px 6px;">
+              <div class="sec-label">Detalle del Pedido</div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th><th>Tamaño</th><th>Ingredientes</th><th>Cant.</th><th>Subtotal</th><th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in carrito %}
+                  <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ item.tamano }}</td>
+                    <td class="td-ings">{{ item.ingredientes or '—' }}</td>
+                    <td>{{ item.num_pizzas }}</td>
+                    <td class="td-monto">${{ item.subtotal }}</td>
+                    <td>
+                      <form method="POST" action="{{ url_for('pedidos.pedido') }}">
+                        <input type="hidden" name="accion"    value="quitar">
+                        <input type="hidden" name="idx"       value="{{ loop.index0 }}">
+                        <input type="hidden" name="nombre"    value="{{ cliente_temp.nombre }}">
+                        <input type="hidden" name="direccion" value="{{ cliente_temp.direccion }}">
+                        <input type="hidden" name="telefono"  value="{{ cliente_temp.telefono }}">
+                        <input type="hidden" name="fecha"     value="{{ cliente_temp.fecha }}">
+                        <button class="btn-quitar">Quitar</button>
+                      </form>
+                    </td>
+                  </tr>
+                  {% else %}
+                  <tr><td colspan="6" class="empty-msg">Agrega pizzas para verlas aquí</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="total-bar">
+            <span class="total-label">Total actual</span>
+            <span class="total-amt">${{ total_actual }}</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PANEL 2: DATOS DEL CLIENTE -->
+    <form method="POST" action="{{ url_for('pedidos.pedido') }}" class="panel">
+      <input type="hidden" name="accion" value="terminar">
+      <div class="panel-head gold">
+        <span class="panel-title">Datos del Cliente</span>
+      </div>
+      <div class="panel-body">
+        <div class="form-grid">
+          <div class="f-field">
+            <label>Nombre</label>
+            <input type="text" name="nombre" value="{{ cliente_temp.nombre }}">
+          </div>
+          <div class="f-field">
+            <label>Teléfono</label>
+            <input type="text" name="telefono" value="{{ cliente_temp.telefono }}">
+          </div>
+          <div class="f-field">
+            <label>Dirección de entrega</label>
+            <input type="text" name="direccion" value="{{ cliente_temp.direccion }}">
+          </div>
+          <div class="f-field">
+            <label>Fecha (DD-MM-AAAA)</label>
+            <input type="text" name="fecha" id="fecha-input" value="{{ cliente_temp.fecha }}" placeholder="DD-MM-AAAA" maxlength="10">
+          </div>
+        </div>
+        <button type="submit" class="btn-finish">Terminar Pedido</button>
+      </div>
+    </form>
+
+    <!-- PANEL 3: VENTAS DEL DÍA -->
+    <div class="panel">
+      <div class="panel-head yellow">
+        <span class="panel-title">Ventas del Día</span>
+        {% if ventas_hoy %}
+        <span class="panel-badge">{{ ventas_hoy|length }} venta{{ 's' if ventas_hoy|length != 1 else '' }}</span>
+        {% endif %}
+      </div>
+
+      {% if ventas_hoy %}
+        <div class="ventas-two">
+          <div class="ventas-list">
+            {% for venta in ventas_hoy %}
+            <div class="v-row">
+              <span>{{ venta.nombre }}</span>
+              <span class="v-amt">${{ venta.total }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="ventas-summary">
+            <div class="vs-box">
+              <div class="vs-label">Total del día</div>
+              <div class="vs-amount">${{ total_dia }}</div>
+            </div>
+            <a href="{{ url_for('ventas.index') }}" class="link-ventas">Ver historial →</a>
+          </div>
+        </div>
+      {% else %}
+        <div class="empty-ventas">
+          <div style="font-size:28px;margin-bottom:6px;opacity:0.25;">📋</div>
+          Sin ventas registradas hoy
+        </div>
+        <div style="padding:0 16px 16px;">
+          <a href="{{ url_for('ventas.index') }}" class="link-ventas">Ver historial de ventas →</a>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function qtyChange(d) {
+    const i = document.getElementById('qty');
+    i.value = Math.max(1, (parseInt(i.value) || 1) + d);
+  }
+
+  const fi = document.getElementById('fecha-input');
+  if (fi) {
+    fi.addEventListener('input', function(e) {
+      let v = e.target.value.replace(/\D/g,'').slice(0,8);
+      if (v.length >= 5)      v = v.slice(0,2)+'-'+v.slice(2,4)+'-'+v.slice(4);
+      else if (v.length >= 3) v = v.slice(0,2)+'-'+v.slice(2);
+      e.target.value = v;
+    });
+  }
+</script>
+
+{% endblock %}

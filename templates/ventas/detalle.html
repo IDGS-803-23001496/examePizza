@@ -1,0 +1,282 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --brand:     #C2547A;
+    --accent:    #8B2346;
+    --text:      #2a2a2a;
+    --muted:     #999;
+    --border:    rgba(194, 84, 122, 0.15);
+    --border-md: rgba(194, 84, 122, 0.22);
+    --bg:        #f7f7f7;
+    --surface:   #FFFFFF;
+  }
+
+  * { font-family: 'IBM Plex Sans', Arial, sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
+
+  .pg { background: var(--bg); padding: 28px 20px; min-height: 100vh; }
+
+  .back {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 18px;
+    transition: color 0.12s;
+  }
+  .back:hover { color: var(--brand); }
+
+  .pg-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 22px;
+    padding-left: 13px;
+    border-left: 3px solid var(--brand);
+    letter-spacing: 0.2px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,2fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 0.5px solid var(--border-md);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .panel-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 9px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .label-brand  { background: var(--brand);  color: #fff; }
+  .label-accent { background: var(--accent); color: #FAD6E4; }
+  .label-neutral {
+    background: var(--bg);
+    color: var(--muted);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .panel-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .dato { display: flex; flex-direction: column; gap: 3px; }
+  .dato-lbl {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+  }
+  .dato-val { font-size: 13px; color: var(--text); font-weight: 500; }
+
+  .total-box {
+    background: var(--accent);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    margin-top: 4px;
+  }
+  .total-box p {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #FAD6E4;
+    margin-bottom: 4px;
+  }
+  .total-box strong { font-size: 26px; font-weight: 600; color: #fff; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    background: var(--bg);
+  }
+  td {
+    padding: 9px 12px;
+    color: var(--text);
+    border-bottom: 0.5px solid var(--border);
+  }
+  .td-ing   { color: var(--muted); }
+  .td-monto { font-weight: 600; }
+  tbody tr:hover { background: #FFF0F3; }
+
+  .total-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: var(--accent);
+  }
+  .total-footer span   { font-size: 12px; font-weight: 600; color: #FAD6E4; letter-spacing: 0.5px; text-transform: uppercase; }
+  .total-footer strong { font-size: 20px; font-weight: 600; color: #fff; }
+
+  .divider { height: 0.5px; background: var(--border); }
+
+  .full-card { margin-top: 14px; }
+  .full-inner {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 680px) {
+    .layout     { grid-template-columns: 1fr; }
+    .full-inner { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+
+<div class="pg">
+
+  <a href="{{ url_for('ventas.index') }}" class="back">← Volver a ventas</a>
+  <div class="pg-title">Pedido #{{ pedido.id_pedido }}</div>
+
+  <div class="layout">
+
+    <div class="panel">
+      <div class="panel-label label-brand">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        Datos del cliente
+      </div>
+      <div class="panel-body">
+        <div class="dato">
+          <span class="dato-lbl">Cliente</span>
+          <span class="dato-val">{{ pedido.cliente.nombre }}</span>
+        </div>
+        <div class="dato">
+          <span class="dato-lbl">Direccion</span>
+          <span class="dato-val">{{ pedido.cliente.direccion }}</span>
+        </div>
+        <div class="dato">
+          <span class="dato-lbl">Telefono</span>
+          <span class="dato-val">{{ pedido.cliente.telefono }}</span>
+        </div>
+        <div class="dato">
+          <span class="dato-lbl">Fecha</span>
+          <span class="dato-val">{{ pedido.fecha }}</span>
+        </div>
+        <div class="total-box">
+          <p>Total del pedido</p>
+          <strong>${{ pedido.total }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label label-accent">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3.5 2"/>
+        </svg>
+        Pizzas del pedido
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Tamano</th>
+            <th>Ingredientes</th>
+            <th>Cant.</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for det in detalles %}
+          <tr>
+            <td>{{ det.pizza.tamano }}</td>
+            <td class="td-ing">{{ det.pizza.ingredientes }}</td>
+            <td>{{ det.cantidad }}</td>
+            <td class="td-monto">${{ det.subtotal }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="total-footer">
+        <span>Total</span>
+        <strong>${{ pedido.total }}</strong>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="panel full-card">
+    <div class="panel-label label-neutral">
+      Resumen completo del pedido
+    </div>
+    <div class="full-inner">
+      <div class="dato">
+        <span class="dato-lbl">Cliente</span>
+        <span class="dato-val">{{ pedido.cliente.nombre }}</span>
+      </div>
+      <div class="dato">
+        <span class="dato-lbl">Direccion</span>
+        <span class="dato-val">{{ pedido.cliente.direccion }}</span>
+      </div>
+      <div class="dato">
+        <span class="dato-lbl">Telefono</span>
+        <span class="dato-val">{{ pedido.cliente.telefono }}</span>
+      </div>
+      <div class="dato">
+        <span class="dato-lbl">Fecha</span>
+        <span class="dato-val">{{ pedido.fecha }}</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Tamano</th>
+          <th>Ingredientes</th>
+          <th>Cantidad</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for det in detalles %}
+        <tr>
+          <td>{{ det.pizza.tamano }}</td>
+          <td class="td-ing">{{ det.pizza.ingredientes }}</td>
+          <td>{{ det.cantidad }}</td>
+          <td class="td-monto">${{ det.subtotal }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="total-footer">
+      <span>Total acumulado del pedido</span>
+      <strong>${{ pedido.total }}</strong>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

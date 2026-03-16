@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizzería Express</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --rosa-nav:     #C2547A;   /* rosa medio para navbar */
+            --rosa-borde:   #E8889F;   /* rosa borde navbar */
+            --rosa-titulo:  #ffffff;   /* texto blanco sobre rosa */
+            --rosa-link:    #FFD6E0;   /* links claros sobre fondo rosa */
+            --rosa-hover:   #ffffff;   /* hover blanco */
+            --rosa-fondo:   #FFF0F3;   /* fondo general muy suave */
+            --rosa-card:    #FFE4EC;   /* fondo flash suave */
+            --rosa-texto:   #8B2346;   /* texto oscuro rosa */
+            --rosa-acento:  #E05C82;   /* acento/icono */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--rosa-fondo);
+            font-family: 'Lato', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ── Navbar ── */
+        .nav-bar {
+            background: var(--rosa-nav);
+            border-bottom: 2px solid var(--rosa-borde);
+            padding: 0 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .nav-brand {
+            color: var(--rosa-titulo);
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 1.5px;
+            padding: 18px 0 6px;
+            transition: opacity 0.15s;
+        }
+        .nav-brand:hover { opacity: 0.85; text-decoration: none; }
+
+        .nav-divider {
+            width: 48px;
+            height: 1.5px;
+            background: var(--rosa-borde);
+            margin: 6px 0 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            padding-bottom: 14px;
+        }
+
+        .nav-links a {
+            color: var(--rosa-link);
+            font-family: 'Lato', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            text-decoration: none;
+            padding: 4px 0;
+            border-bottom: 2px solid transparent;
+            transition: color 0.15s, border-color 0.15s;
+        }
+
+        .nav-links a:hover {
+            color: var(--rosa-hover);
+            border-bottom-color: var(--rosa-hover);
+        }
+
+        /* ── Contenido principal ── */
+        .main-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 20px;
+        }
+
+        /* ── Mensajes flash ── */
+        .flash-msg {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            background: var(--rosa-card);
+            border: 1.5px solid var(--rosa-borde);
+            border-radius: 10px;
+            color: var(--rosa-texto);
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        .flash-msg svg {
+            flex-shrink: 0;
+            color: var(--rosa-acento);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-bar">
+
+        <a href="{{ url_for('home') }}" class="nav-brand">
+            Pizzería Express
+        </a>
+
+        <div class="nav-divider"></div>
+
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">Inicio</a>
+            <a href="{{ url_for('pedidos.pedido') }}">Nuevo Pedido</a>
+            <a href="{{ url_for('ventas.index') }}">Consulta Ventas</a>
+        </div>
+
+    </nav>
+
+    <div class="main-content">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+            <div class="flash-msg" role="alert">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
+                </svg>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block container %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+</body>
+</html>
